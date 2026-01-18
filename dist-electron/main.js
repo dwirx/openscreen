@@ -12,6 +12,13 @@ ipcMain.on("hud-overlay-hide", () => {
     hudOverlayWindow.minimize();
   }
 });
+ipcMain.on("hud-overlay-restore", () => {
+  if (hudOverlayWindow && !hudOverlayWindow.isDestroyed()) {
+    hudOverlayWindow.restore();
+    hudOverlayWindow.show();
+    hudOverlayWindow.setAlwaysOnTop(true);
+  }
+});
 function createHudOverlayWindow() {
   const primaryDisplay = screen.getPrimaryDisplay();
   const { workArea } = primaryDisplay;
@@ -183,6 +190,24 @@ function registerIpcHandlers(createEditorWindow2, createSourceSelectorWindow2, g
       };
     }
   });
+  ipcMain.handle("save-screenshot", async (_, imageData, fileName) => {
+    try {
+      const filePath = path.join(SCREENSHOTS_DIR, fileName);
+      await fs.writeFile(filePath, Buffer.from(imageData));
+      return {
+        success: true,
+        path: filePath,
+        message: "Screenshot saved successfully"
+      };
+    } catch (error) {
+      console.error("Failed to save screenshot:", error);
+      return {
+        success: false,
+        message: "Failed to save screenshot",
+        error: String(error)
+      };
+    }
+  });
   ipcMain.handle("get-recorded-video-path", async () => {
     try {
       const files = await fs.readdir(RECORDINGS_DIR);
@@ -302,13 +327,16 @@ function registerIpcHandlers(createEditorWindow2, createSourceSelectorWindow2, g
 }
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RECORDINGS_DIR = path.join(app.getPath("userData"), "recordings");
+const SCREENSHOTS_DIR = path.join(app.getPath("userData"), "screenshots");
 async function ensureRecordingsDir() {
   try {
     await fs.mkdir(RECORDINGS_DIR, { recursive: true });
     console.log("RECORDINGS_DIR:", RECORDINGS_DIR);
+    await fs.mkdir(SCREENSHOTS_DIR, { recursive: true });
+    console.log("SCREENSHOTS_DIR:", SCREENSHOTS_DIR);
     console.log("User Data Path:", app.getPath("userData"));
   } catch (error) {
-    console.error("Failed to create recordings directory:", error);
+    console.error("Failed to create data directories:", error);
   }
 }
 process.env.APP_ROOT = path.join(__dirname, "..");
@@ -419,5 +447,6 @@ export {
   MAIN_DIST,
   RECORDINGS_DIR,
   RENDERER_DIST,
+  SCREENSHOTS_DIR,
   VITE_DEV_SERVER_URL
 };

@@ -2,7 +2,7 @@ import { ipcMain, desktopCapturer, BrowserWindow, shell, app, dialog } from 'ele
 
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { RECORDINGS_DIR } from '../main'
+import { RECORDINGS_DIR, SCREENSHOTS_DIR } from '../main'
 
 let selectedSource: any = null
 
@@ -71,6 +71,25 @@ export function registerIpcHandlers(
       return {
         success: false,
         message: 'Failed to store video',
+        error: String(error)
+      }
+    }
+  })
+
+  ipcMain.handle('save-screenshot', async (_, imageData: ArrayBuffer, fileName: string) => {
+    try {
+      const filePath = path.join(SCREENSHOTS_DIR, fileName)
+      await fs.writeFile(filePath, Buffer.from(imageData))
+      return {
+        success: true,
+        path: filePath,
+        message: 'Screenshot saved successfully'
+      }
+    } catch (error) {
+      console.error('Failed to save screenshot:', error)
+      return {
+        success: false,
+        message: 'Failed to save screenshot',
         error: String(error)
       }
     }

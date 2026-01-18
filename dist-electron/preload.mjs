@@ -7,6 +7,12 @@ electron.contextBridge.exposeInMainWorld("electronAPI", {
   hudOverlayClose: () => {
     electron.ipcRenderer.send("hud-overlay-close");
   },
+  hudOverlayRestore: () => {
+    electron.ipcRenderer.send("hud-overlay-restore");
+  },
+  saveScreenshot: (imageData, fileName) => {
+    return electron.ipcRenderer.invoke("save-screenshot", imageData, fileName);
+  },
   getAssetBasePath: async () => {
     return await electron.ipcRenderer.invoke("get-asset-base-path");
   },
