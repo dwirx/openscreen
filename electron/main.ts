@@ -9,15 +9,18 @@ import { registerIpcHandlers } from './ipc/handlers'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export const RECORDINGS_DIR = path.join(app.getPath('userData'), 'recordings')
+export const SCREENSHOTS_DIR = path.join(app.getPath('userData'), 'screenshots')
 
 
 async function ensureRecordingsDir() {
   try {
     await fs.mkdir(RECORDINGS_DIR, { recursive: true })
     console.log('RECORDINGS_DIR:', RECORDINGS_DIR)
+    await fs.mkdir(SCREENSHOTS_DIR, { recursive: true })
+    console.log('SCREENSHOTS_DIR:', SCREENSHOTS_DIR)
     console.log('User Data Path:', app.getPath('userData'))
   } catch (error) {
-    console.error('Failed to create recordings directory:', error)
+    console.error('Failed to create data directories:', error)
   }
 }
 

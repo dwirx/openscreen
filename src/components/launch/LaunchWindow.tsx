@@ -1,17 +1,20 @@
 import { useState, useEffect } from "react";
 import styles from "./LaunchWindow.module.css";
 import { useScreenRecorder } from "../../hooks/useScreenRecorder";
+import { useScreenshot } from "../../hooks/useScreenshot";
 import { Button } from "../ui/button";
-import { BsRecordCircle } from "react-icons/bs";
+import { BsRecordCircle, BsCamera } from "react-icons/bs";
 import { FaRegStopCircle } from "react-icons/fa";
 import { MdMonitor } from "react-icons/md";
 import { RxDragHandleDots2 } from "react-icons/rx";
 import { FaFolderMinus } from "react-icons/fa6";
 import { FiMinus, FiX } from "react-icons/fi";
 import { ContentClamp } from "../ui/content-clamp";
+import { Toaster } from "../ui/sonner";
 
 export function LaunchWindow() {
   const { recording, toggleRecording } = useScreenRecorder();
+  const { takeScreenshot, isCapturing } = useScreenshot();
   const [recordingStart, setRecordingStart] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
 
@@ -126,7 +129,7 @@ export function LaunchWindow() {
           variant="link"
           size="sm"
           onClick={hasSelectedSource ? toggleRecording : openSourceSelector}
-          disabled={!hasSelectedSource && !recording}
+          disabled={(!hasSelectedSource && !recording) || isCapturing}
           className={`gap-1 text-white bg-transparent hover:bg-transparent px-0 flex-1 text-center text-xs ${styles.electronNoDrag}`}
         >
           {recording ? (
@@ -140,6 +143,19 @@ export function LaunchWindow() {
               <span className={hasSelectedSource ? "text-white" : "text-white/50"}>Record</span>
             </>
           )}
+        </Button>
+
+        <div className="w-px h-6 bg-white/30" />
+
+        <Button
+          variant="link"
+          size="icon"
+          onClick={takeScreenshot}
+          disabled={!hasSelectedSource || recording || isCapturing}
+          className={`text-white bg-transparent hover:bg-transparent ${styles.electronNoDrag}`}
+          title="Take Screenshot"
+        >
+          <BsCamera size={16} className={hasSelectedSource && !recording && !isCapturing ? "text-white" : "text-white/50"} />
         </Button>
         
 
@@ -180,6 +196,7 @@ export function LaunchWindow() {
           <FiX size={18} style={{ color: '#fff', opacity: 0.7 }} />
         </Button>
       </div>
+      <Toaster theme="dark" />
     </div>
   );
 }

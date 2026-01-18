@@ -17,6 +17,14 @@ ipcMain.on('hud-overlay-hide', () => {
   }
 });
 
+ipcMain.on('hud-overlay-restore', () => {
+  if (hudOverlayWindow && !hudOverlayWindow.isDestroyed()) {
+    hudOverlayWindow.restore();
+    hudOverlayWindow.show();
+    hudOverlayWindow.setAlwaysOnTop(true);
+  }
+});
+
 export function createHudOverlayWindow(): BrowserWindow {
   const primaryDisplay = screen.getPrimaryDisplay();
   const { workArea } = primaryDisplay;

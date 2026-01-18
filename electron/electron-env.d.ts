@@ -41,7 +41,9 @@ interface Window {
     clearCurrentVideoPath: () => Promise<{ success: boolean }>
     getPlatform: () => Promise<string>
     hudOverlayHide: () => void;
+    hudOverlayRestore: () => void;
     hudOverlayClose: () => void;
+    saveScreenshot: (imageData: ArrayBuffer, fileName: string) => Promise<{ success: boolean; path?: string; message?: string; error?: string }>
   }
 }
 

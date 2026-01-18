@@ -7,6 +7,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     hudOverlayClose: () => {
       ipcRenderer.send('hud-overlay-close');
     },
+    hudOverlayRestore: () => {
+      ipcRenderer.send('hud-overlay-restore');
+    },
+    saveScreenshot: (imageData: ArrayBuffer, fileName: string) => {
+      return ipcRenderer.invoke('save-screenshot', imageData, fileName)
+    },
   getAssetBasePath: async () => {
     // ask main process for the correct base path (production vs dev)
     return await ipcRenderer.invoke('get-asset-base-path')
